@@ -75,8 +75,8 @@ export default function LoginPage() {
         </h1>
 
         {/* Clear Cold-Start Notice for Recruiters */}
-        <div className="mb-5 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900">
-          <strong>Recruiter Note:</strong> Hosted on a free tier — the backend API may take <strong>30–50 seconds</strong> to wake up on your first request.
+        <div className="mb-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900">
+          <strong>Demo Note:</strong> Hosted on a free tier — the backend API may take <strong>30–50 seconds</strong> to wake up on your first request.
         </div>
 
         {/* One-Click Demo Login Button */}
@@ -90,7 +90,7 @@ export default function LoginPage() {
             ? isWakingUp
               ? 'Waking up server (almost ready)...'
               : 'Logging into Demo...'
-            : 'One-Click Recruiter Demo Login'}
+            : 'One-Click Demo Login'}
         </button>
 
         <div className="relative mb-5 flex items-center">
