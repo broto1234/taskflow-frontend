@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { toast } from "sonner";
 import { getAuthenticated, createTask, updateTaskStatus, updateTask, deleteTask} from '@/src/lib/api';
 
 type UpdateTaskPayload = { title: string; description: string; };
@@ -84,6 +85,7 @@ export default function DashboardPage() {
     }
   }
 
+
   async function handleStatusChange(
     taskId: number,
     status: 'TODO' | 'IN_PROGRESS' | 'COMPLETED'
@@ -103,15 +105,27 @@ export default function DashboardPage() {
       );
 
       if (!response.ok) {
-        setError(data.message ?? 'Failed to update task status');
+        const message = data.message ?? 'Failed to update task status';
+        setError(message);
+        toast.error(message);
         return;
       }
 
       setError('');
+
+      if (status === 'COMPLETED') {
+        toast.success('Task completed! Great job!');
+      } else if (status === 'IN_PROGRESS') {
+        toast.success('Task moved to In Progress.');
+      } else {
+        toast.success('Task moved to To Do.');
+      }
+
       await loadTasks(token);
     } catch (error) {
       console.error('Failed to update task status:', error);
       setError('Something went wrong while updating the task.');
+      toast.error('Something went wrong while updating the task.');
     }
   }
 
@@ -144,7 +158,9 @@ export default function DashboardPage() {
       );
 
       if (!response.ok) {
-        setError(data.message ?? 'Failed to update task.');
+        const message = data.message ?? 'Failed to update task.';
+        setError(message);
+        toast.error(message);
         return;
       }
 
@@ -152,13 +168,18 @@ export default function DashboardPage() {
       setEditingTaskId(null);
       setEditedTitle('');
       setEditedDescription('');
+      
+      toast.success('Task updated successfully!');
+
       await loadTasks(token);
     } catch (error) {
       console.error('Failed to edit task:', error);
       setError('Something went wrong while editing the task.');
+      toast.error('Something went wrong while editing the task.');
     }
   }
 
+  
   function startEditing(task: Task) {
     setEditingTaskId(task.id);
     setEditedTitle(task.title);
@@ -209,49 +230,60 @@ export default function DashboardPage() {
     return <p className="p-6">Checking authentication...</p>;
   }
 
+
   async function handleCreateTask(
     event: React.SubmitEvent<HTMLFormElement>,
   ) {
-      event.preventDefault();
-      setError('');
-      setIsCreating(true);
+    event.preventDefault();
+    setError('');
 
-      const trimmedTitle = title.trim();
+    const trimmedTitle = title.trim();
 
-      if (!trimmedTitle) {
+    if (!trimmedTitle) {
+      toast.error('Please enter a task title.');
+      return;
+    }
+
+    const token = sessionStorage.getItem('token');
+
+    if (!token) {
+      router.replace('/login');
+      return;
+    }
+
+    setIsCreating(true);
+
+    try {
+      const { response, data } = await createTask(
+        trimmedTitle,
+        token,
+        description
+      );
+
+      if (!response.ok) {
+        const message = data.message ?? 'Failed to create task';
+        setError(message);
+        toast.error(message);
         return;
       }
 
-      const token = sessionStorage.getItem('token');
+      setTitle('');
+      setDescription('');
 
-      if (!token) {
-        router.replace('/login');
-        return;
-      }
+      toast.success('Task created successfully!');
 
-      try {
-        const { response, data } = await createTask(trimmedTitle, token, description);
-
-        if (!response.ok) {
-          setError(data.message ?? 'Failed to create task');
-          return;
-        }
-
-        setTitle('');
-        setDescription('');
-        // We'll refresh the task list in the next step.
-        await loadTasks(token);
-      } catch (error) {
-        console.error('Failed to create task:', error);
-        setError('Something went wrong. Please try again.');
-      } finally {
+      await loadTasks(token);
+    } catch (error) {
+      console.error('Failed to create task:', error);
+      setError('Something went wrong. Please try again.');
+      toast.error('Something went wrong. Please try again.');
+    } finally {
       setIsCreating(false);
     }
   }
 
 
   async function handleDeleteTask(taskId: number) {
-  
     const confirmed = window.confirm(
       'Are you sure you want to delete this task?'
     );
@@ -271,16 +303,22 @@ export default function DashboardPage() {
       const { response, data } = await deleteTask(taskId, token);
 
       if (!response.ok) {
-        setError(data.message ?? 'Failed to delete task.');
+        const message = data.message ?? 'Failed to delete task.';
+        setError(message);
+        toast.error(message);
         return;
       }
+
+      toast.success('Task deleted successfully!');
 
       await loadTasks(token);
     } catch (error) {
       console.error('Failed to delete task:', error);
       setError('Something went wrong while deleting the task.');
+      toast.error('Something went wrong while deleting the task.');
     }
   }
+
 
   const filteredTasks = (tasks ?? []).filter((task) => {
     const matchesSearch =

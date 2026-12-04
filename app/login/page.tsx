@@ -1,9 +1,12 @@
-
 'use client';
 
-import { useState, type SubmitEvent } from 'react';
+import { useState, useEffect, type SubmitEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { login } from '@/src/lib/api';
+
+// Replace with a seeded demo account in your TaskFlow PostgreSQL database
+const DEMO_EMAIL = 'demo@taskflow.dev';
+const DEMO_PASSWORD = 'DemoUser123';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -12,15 +15,29 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isWakingUp, setIsWakingUp] = useState(false);
 
-  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
+  // 1. Silently wake up the Render backend as soon as the page opens
+  useEffect(() => {
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL;
+    if (apiUrl) {
+      fetch(`${apiUrl}/health`).catch(() => {});
+    }
+  }, []);
 
+  // 2. Shared login handler for both normal and one-click demo logins
+  async function authenticateUser(loginEmail: string, loginPassword: string) {
     setError('');
     setIsSubmitting(true);
+    setIsWakingUp(false);
+
+    // If Render takes > 3 seconds to wake up, let the recruiter know it's booting
+    const wakeUpTimer = setTimeout(() => {
+      setIsWakingUp(true);
+    }, 3000);
 
     try {
-      const { response, data } = await login(email.trim(), password);
+      const { response, data } = await login(loginEmail.trim(), loginPassword);
 
       if (!response.ok) {
         setError(data.message ?? 'Login failed.');
@@ -29,20 +46,60 @@ export default function LoginPage() {
 
       sessionStorage.setItem('token', data.data.token);
       router.push('/dashboard');
-    } catch (error) {
-      console.error('Login failed:', error);
-      setError('Something went wrong. Please try again.');
+    } catch (err) {
+      console.error('Login failed:', err);
+      setError('Server is waking up or unreachable. Please try again in a few seconds.');
     } finally {
+      clearTimeout(wakeUpTimer);
       setIsSubmitting(false);
+      setIsWakingUp(false);
     }
+  }
+
+  async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    await authenticateUser(email, password);
+  }
+
+  async function handleDemoLogin() {
+    setEmail(DEMO_EMAIL);
+    setPassword(DEMO_PASSWORD);
+    await authenticateUser(DEMO_EMAIL, DEMO_PASSWORD);
   }
 
   return (
     <main className="flex min-h-screen items-center justify-center p-6">
       <div className="w-full max-w-md rounded-xl border p-8 shadow-sm">
-        <h1 className="mb-6 text-center text-3xl font-bold">
+        <h1 className="mb-3 text-center text-3xl font-bold">
           Login
         </h1>
+
+        {/* Clear Cold-Start Notice for Recruiters */}
+        <div className="mb-5 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900">
+          <strong>Recruiter Note:</strong> Hosted on a free tier — the backend API may take <strong>30–50 seconds</strong> to wake up on your first request.
+        </div>
+
+        {/* One-Click Demo Login Button */}
+        <button
+          type="button"
+          onClick={handleDemoLogin}
+          disabled={isSubmitting}
+          className="mb-5 w-full rounded bg-emerald-600 p-3 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {isSubmitting
+            ? isWakingUp
+              ? 'Waking up server (almost ready)...'
+              : 'Logging into Demo...'
+            : 'One-Click Recruiter Demo Login'}
+        </button>
+
+        <div className="relative mb-5 flex items-center">
+          <div className="grow border-t border-gray-200" />
+          <span className="mx-3 shrink text-xs uppercase text-gray-400">
+            or sign in manually
+          </span>
+          <div className="grow border-t border-gray-200" />
+        </div>
 
         {error && (
           <p className="mb-4 text-sm text-red-600" role="alert">
@@ -88,7 +145,11 @@ export default function LoginPage() {
             disabled={isSubmitting}
             className="w-full rounded bg-black p-3 text-white disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {isSubmitting ? 'Logging in...' : 'Login'}
+            {isSubmitting
+              ? isWakingUp
+                ? 'Waking up server...'
+                : 'Logging in...'
+              : 'Login'}
           </button>
         </form>
       </div>

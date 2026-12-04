@@ -6,18 +6,20 @@ The application helps users organize tasks, track progress, and manage their dai
 
 ## Live Demo
 
-- **Live Application:** https://taskflow-satyobroto.vercel.app
-- **Backend API:** https://taskflow-api-c3hg.onrender.com
-- **API Documentation (Swagger):** https://taskflow-api-c3hg.onrender.com/api-docs/
+- **Live Application:** <https://taskflow-satyobroto.vercel.app>
+- **Backend API:** <https://taskflow-api-c3hg.onrender.com>
+- **API Documentation (Swagger):** <https://taskflow-api-c3hg.onrender.com/api-docs/>
 
 ## Demo Login Credentials
 
-Use the following demo account to explore the TaskFlow dashboard.
+Click the **"One-Click Recruiter Demo Login"** button directly on the login page, or sign in manually using the pre-populated demo account below:
 
 | Field | Credentials |
-|---|---|
-| Email | satyo123@example.com |
-| Password | password123 |
+| :--- | :--- |
+| **Email** | `demo@taskflow.dev` |
+| **Password** | `DemoUser123` |
+
+> **Note:** The backend API is hosted on a free tier and may take **30–50 seconds** to wake up on your first request.
 
 **How to access the dashboard:**
 
@@ -44,7 +46,7 @@ Use the following demo account to explore the TaskFlow dashboard.
 ## Technology Stack
 
 | Technology | Purpose |
-|---|---|
+| --- | --- |
 | Next.js | React framework |
 | React | User interface |
 | TypeScript | Type safety |
@@ -124,9 +126,7 @@ This variable specifies the backend API URL used by the frontend.
 npm run dev
 ```
 
-Open your browser and navigate to:
-
-http://localhost:3000
+Open your browser and navigate to: <http://localhost:3000>
 
 ## Authentication
 
@@ -145,9 +145,9 @@ The frontend communicates with the TaskFlow REST API for authentication and task
 
 **Production API Endpoints:**
 
-- **Base URL:** https://taskflow-api-c3hg.onrender.com
-- **API Documentation:** https://taskflow-api-c3hg.onrender.com/api-docs/
-- **Health Check:** https://taskflow-api-c3hg.onrender.com/health
+- **Base URL:** <https://taskflow-api-c3hg.onrender.com>
+- **API Documentation:** <https://taskflow-api-c3hg.onrender.com/api-docs/>
+- **Health Check:** <https://taskflow-api-c3hg.onrender.com/health>
 
 For backend setup and configuration, refer to the backend repository.
 
@@ -160,7 +160,7 @@ For detailed information about the system architecture, production deployment, a
 The application uses the following technologies and hosting platforms:
 
 | Component | Technology / Platform |
-|---|---|
+| :--- | :--- |
 | Frontend Hosting | Vercel |
 | Backend Hosting | Render |
 | Database | PostgreSQL |
@@ -176,6 +176,5 @@ The application uses the following technologies and hosting platforms:
 
 ## Author
 
-**Satyobroto Talukder**
-
-Full-Stack Developer [GitHub](https://github.com/broto1234) [Portfolio](https://satyobroto-portfolio.vercel.app/)
+**Satyobroto Talukder** — Full-Stack Developer  
+[Portfolio](https://satyobroto-portfolio.vercel.app/) • [GitHub](https://github.com/broto1234) • [LinkedIn](https://linkedin.com)
