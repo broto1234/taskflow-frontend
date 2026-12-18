@@ -98,7 +98,7 @@ export default function Home() {
       </section>
 
       <footer className="border-t border-slate-800 px-6 py-8 text-center text-sm text-slate-500">
-        © 2026 TaskFlow. Built to help you work smarter.
+        &copy; 2026 TaskFlow. Built to help you work smarter.
       </footer>
     </main>
   );

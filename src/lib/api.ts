@@ -1,6 +1,5 @@
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
-
 export async function register(
   name: string,
   email: string,
@@ -112,6 +111,38 @@ export async function updateTask(
   });
 
   const data = await response.json();
+  return { response, data };
+}
+
+
+export async function updateUserRole(
+  id: number,
+  role: 'USER' | 'ADMIN',
+  token: string
+) {
+  const response = await fetch(`${API_URL}/api/users/${id}/role`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ role }),
+  });
+
+  const data = await response.json();
+  return { response, data };
+}
+
+
+export async function getTaskStats(token: string) {
+  const response = await fetch(`${API_URL}/api/tasks/stats`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  const data = await response.json();
+
   return { response, data };
 }
 

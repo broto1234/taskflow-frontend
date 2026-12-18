@@ -3,6 +3,8 @@
 import { useState, useEffect, type SubmitEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { login } from '@/src/lib/api';
+import { jwtDecode } from 'jwt-decode';
+import type { AuthPayload } from '@/src/types/auth';
 
 // Replace with a seeded demo account in your TaskFlow PostgreSQL database
 const DEMO_EMAIL = 'demo@taskflow.dev';
@@ -10,7 +12,6 @@ const DEMO_PASSWORD = 'DemoUser123';
 
 export default function LoginPage() {
   const router = useRouter();
-
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -44,8 +45,17 @@ export default function LoginPage() {
         return;
       }
 
-      sessionStorage.setItem('token', data.data.token);
-      router.push('/dashboard');
+      const token = data.data.token;
+
+      const decoded = jwtDecode<AuthPayload>(token);
+
+      sessionStorage.setItem('token', token);
+
+      if (decoded.role === 'ADMIN') {
+        router.push('/admin');
+      } else {
+        router.push('/dashboard');
+      }
     } catch (err) {
       console.error('Login failed:', err);
       setError('Server is waking up or unreachable. Please try again in a few seconds.');
