@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from "sonner";
 import {
@@ -26,6 +26,8 @@ import type {
   Pagination,
   UpdateTaskPayload,
 } from '@/src/types/task';
+
+import { connectWebSocket } from '@/src/lib/websocket';
 
 export default function DashboardPage() {
   const [checking, setChecking] = useState(true);
@@ -57,19 +59,25 @@ export default function DashboardPage() {
 
   const router = useRouter();
 
+  const refreshDashboardRef = useRef<((token: string) => void) | null>(null);
+  const socketRef = useRef<{ close: () => void } | null>(null);
+
   function handleLogout() {
+    socketRef.current?.close();
+    socketRef.current = null;
+
     sessionStorage.removeItem('token');
     router.replace('/login');
   }
 
-  async function loadTasks(
+  const loadTasks = useCallback(async (
     token: string,
     page = 1,
     searchTerm = search,
     selectedStatus = statusFilter,
     selectedSortBy = sortBy,
     selectedSortOrder = sortOrder
-  ) {
+  ) => {
     setIsLoading(true);
 
     try {
@@ -104,7 +112,7 @@ export default function DashboardPage() {
       setChecking(false);
       setIsLoading(false);
     }
-  }
+  }, [search, statusFilter, sortBy, sortOrder]);
 
   async function loadTaskStats(token: string) {
     try {
@@ -118,6 +126,20 @@ export default function DashboardPage() {
     }
   }
 
+  useEffect(() => {
+    refreshDashboardRef.current = (token: string) => {
+      void loadTasks(
+        token,
+        currentPage,
+        search,
+        statusFilter,
+        sortBy,
+        sortOrder
+      );
+
+      void loadTaskStats(token);
+    };
+  }, [currentPage, search, statusFilter, sortBy, sortOrder, loadTasks]);
 
   async function handleStatusChange(
     taskId: number,
@@ -247,6 +269,18 @@ export default function DashboardPage() {
 
       let ignore = false;
 
+      const socket = connectWebSocket(token, (event) => {
+        if (
+          event.type === 'task.created' ||
+          event.type === 'task.updated' ||
+          event.type === 'task.deleted'
+        ) {
+          refreshDashboardRef.current?.(token);
+        }
+      });
+
+      socketRef.current = socket;
+
       async function fetchInitialData() {
         try {
           const [tasksResult, statsResult] = await Promise.all([
@@ -277,6 +311,7 @@ export default function DashboardPage() {
 
       return () => {
         ignore = true;
+        socket.close();
       };
     } catch {
       sessionStorage.removeItem('token');
